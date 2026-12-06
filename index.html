@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller CETPRO con IA – Laberinto y Laboratorio RITA</title>
+<style>
+  :root{--azul:#1d3fcf;--azul2:#0f2a8f;--naranja:#f26b1d;--fondo:#eef2fb;--texto:#1b2333;--gris:#5b6478;--ok:#1f8a4c;--error:#c0392b;--borde:#d5dcef}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--azul2),var(--azul));color:#fff;padding:14px 16px}
+  header h1{margin:0;font-size:1.1rem}
+  header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
+  .tabs{display:flex;gap:6px;margin-top:10px}
+  .tab{flex:1;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:9px 6px;font-weight:700;font-size:.9rem;cursor:pointer}
+  .tab.activa{background:var(--naranja)}
+  .barra{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.82rem}
+  .chip{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px}
+  .mapa{display:flex;gap:6px;margin-top:8px}
+  .mapa span{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;background:rgba(255,255,255,.2);color:#fff}
+  .mapa span.hecha{background:#2ecc71}.mapa span.actual{background:var(--naranja)}
+  main{max-width:780px;margin:0 auto;padding:14px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(20,40,120,.06)}
+  h2{margin:0 0 6px;font-size:1.1rem;color:var(--azul2)}
+  .etq{display:inline-block;background:var(--naranja);color:#fff;font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:6px;margin-bottom:6px}
+  label{display:block;font-weight:600;margin:10px 0 4px;font-size:.92rem}
+  input[type=text],textarea,select{width:100%;padding:10px;border:1px solid var(--borde);border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
+  textarea{min-height:90px}
+  .opcion{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--borde);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer;background:#fff}
+  .opcion input{margin-top:4px}
+  .opcion.sel{border-color:var(--azul);background:#f1f4ff}
+  .ordenar .item{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin:6px 0}
+  .num{background:var(--azul);color:#fff;border-radius:8px;text-align:center;font-weight:700;padding:6px 0}
+  button{font-family:inherit;font-size:1rem;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
+  .btn{background:var(--azul);color:#fff;font-weight:700}.btn:disabled{opacity:.5}
+  .btn2{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+  .btn3{background:var(--naranja);color:#fff;font-weight:700}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .msg{margin-top:10px;padding:10px;border-radius:10px;font-size:.92rem;display:none}
+  .msg.ok{display:block;background:#e7f6ee;color:var(--ok);border:1px solid #b9e3cb}
+  .msg.error{display:block;background:#fdecea;color:var(--error);border:1px solid #f3c1bb}
+  .msg.pista{display:block;background:#fff6e5;color:#8a5a00;border:1px solid #f3dca6}
+  .contexto{background:#f4f6fd;border-left:4px solid var(--azul);padding:10px 12px;border-radius:8px;font-size:.92rem;margin:8px 0}
+  .contador{font-size:.82rem;color:var(--gris);margin-top:4px}
+  .oculto{display:none}
+  .codigo{font-size:2rem;font-weight:800;letter-spacing:4px;color:var(--naranja);text-align:center;margin:6px 0}
+  .nota{font-size:.8rem;color:var(--gris)}
+  /* Documento */
+  .doc{font-size:.9rem}
+  .doc h3{font-size:.95rem;color:var(--azul2);margin:14px 0 4px}
+  .doc table{width:100%;border-collapse:collapse;margin-bottom:6px}
+  .doc th{background:var(--azul);color:#fff;padding:6px;font-size:.85rem;text-align:left}
+  .doc td{border:1px solid var(--borde);padding:6px 8px;vertical-align:top}
+  .doc td.k{width:34%;font-weight:600;background:#f4f6fd}
+  .doc ul{margin:0;padding-left:18px}
+  /* RITA */
+  .comp{border:1px solid var(--borde);border-radius:12px;padding:12px;margin:10px 0}
+  .comp h4{margin:0 0 4px;font-size:1rem}
+  .R h4{color:#1f5fbf}.I h4{color:#b8860b}.T h4{color:#6a2c91}.A h4{color:#c0398f}
+  .medidor{height:14px;background:#e4e8f5;border-radius:999px;overflow:hidden;margin:6px 0}
+  .medidor div{height:100%;background:linear-gradient(90deg,#e74c3c,#f1c40f,#2ecc71);transition:width .3s}
+  .prompt{white-space:pre-wrap;background:#f4f6fd;border:1px dashed var(--azul);padding:12px;border-radius:10px;font-size:.88rem}
+  .ias{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+  .sello{text-align:center;font-weight:800;font-size:1.2rem;padding:10px;border-radius:12px;margin-top:10px}
+  footer{text-align:center;font-size:.78rem;color:var(--gris);padding:12px}
+  @media print{header,.acciones,footer,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Taller CETPRO con IA</h1>
+  <p>Innovación pedagógica: unidades didácticas y sesiones de aprendizaje</p>
+  <div class="tabs">
+    <button class="tab" id="tab0">Rompehielo</button>
+    <button class="tab activa" id="tab1">1 · Laberinto</button>
+    <button class="tab" id="tab2">2 · Lab RITA</button>
+  </div>
+  <div class="barra" id="barra">
+    <span class="chip" id="chipEquipo">Equipo: –</span>
+    <span class="chip" id="chipTiempo">00:00</span>
+    <span class="chip" id="chipPistas">Pistas: 0</span>
+  </div>
+  <div class="mapa" id="mapa"></div>
+</header>
+<main id="app"></main>
+<footer>Grupo Horizonte · Ponente: Liliana Bayona Castañeda · El laberinto funciona sin IA: las respuestas se validan en el celular.</footer>
+
+<script>
+/* ===================================================================== DATOS */
+const CETPRO_UGEL03=["CETPRO 8va División de Infantería del Ejército","CETPRO Almirante Miguel Grau","CETPRO Centro Folklórico del Magisterio Alejandro Vivanco Guerra","CETPRO Corcovado","CETPRO de Convenio Santa Vicenta María","CETPRO El Porvenir","CETPRO Francisco García Calderón","CETPRO La Casa del Niño Trabajador San Martín de Porres","CETPRO La Medalla Milagrosa","CETPRO Magdalena","CETPRO Manuela Felicia Gómez","CETPRO María Auxiliadora","CETPRO Nuestra Señora de Guadalupe","CETPRO Nuestra Señora de Montserrat","CETPRO Piloto Femenino de Lima","CETPRO Politécnico Salesiano","CETPRO PROMAE Breña","CETPRO PROMAE Escuela Nacional de Artes Gráficas","CETPRO PROMAE Magdalena","CETPRO República de Chile","CETPRO San Miguel","Otro"];
+
+/* Ejemplos didácticos (no son textos oficiales del CNOF). */
+const ESP={
+ "Panadería y Pastelería":{ud:"Elaboración de panes básicos",cap:"Elaborar panes básicos aplicando técnicas de panificación y normas de higiene",tema:"los tipos de pan",
+  ind:"Elabora panes de molde aplicando las técnicas de amasado y las normas de higiene y manipulación de alimentos.",multi:"Elabora, decora, costea, empaca y vende productos de panadería y pastelería.",
+  crit:"Elabora pan de molde respetando la formulación, los tiempos de fermentación y las normas de higiene.",
+  producto:"pan de molde",proceso:"el amasado, la fermentación y el horneado del pan de molde",herr:"balanza, amasadora, moldes y horno",norma:"las normas de higiene y manipulación de alimentos",exp:"panadería y pastelería"},
+ "Soporte Técnico y Operaciones de Centros de Cómputo":{ud:"Mantenimiento preventivo de computadoras",cap:"Realizar el mantenimiento preventivo de equipos de cómputo según procedimientos técnicos",tema:"las partes de la computadora",
+  ind:"Realiza el mantenimiento preventivo de una computadora de escritorio siguiendo el procedimiento técnico y las normas de seguridad.",multi:"Ensambla, configura, instala, repara y vende computadoras y redes.",
+  crit:"Realiza el mantenimiento preventivo de una computadora aplicando el protocolo de limpieza y las normas de seguridad.",
+  producto:"computadora con mantenimiento preventivo",proceso:"el desmontaje, la limpieza y el montaje de los componentes",herr:"destornilladores, pulsera antiestática, brocha y aire comprimido",norma:"las normas de seguridad eléctrica",exp:"soporte técnico"},
+ "Peluquería y Barbería":{ud:"Técnicas de corte de cabello",cap:"Realizar cortes de cabello según la necesidad del cliente y normas de bioseguridad",tema:"los tipos de corte",
+  ind:"Realiza cortes de cabello clásicos utilizando las herramientas adecuadas y las normas de bioseguridad.",multi:"Corta, tiñe, peina, alisa y ondula el cabello de todo tipo de clientes.",
+  crit:"Ejecuta un corte de cabello clásico según la ficha del cliente, aplicando las normas de bioseguridad.",
+  producto:"corte de cabello clásico",proceso:"el seccionado, el corte y el acabado",herr:"tijeras, peines, máquina de corte y capa",norma:"las normas de bioseguridad",exp:"peluquería y barbería"},
+ "Costura y Acabados":{ud:"Confección de prendas básicas",cap:"Confeccionar prendas básicas aplicando técnicas de costura y control de calidad",tema:"las puntadas de costura",
+  ind:"Confecciona una blusa básica a partir del patrón, aplicando técnicas de costura y control de calidad.",multi:"Diseña, patrona, corta, cose, borda y comercializa prendas de vestir.",
+  crit:"Cose una prenda básica siguiendo la secuencia de ensamblaje y los estándares de acabado.",
+  producto:"blusa básica",proceso:"el ensamblaje y el acabado de la prenda",herr:"máquina recta, remalladora, tijeras e hilos",norma:"las normas de seguridad en el uso de máquinas",exp:"confección textil"},
+ "Corte y Ensamblaje":{ud:"Corte de piezas de prendas",cap:"Cortar piezas de prendas según especificaciones de la ficha técnica",tema:"los tipos de tela",
+  ind:"Corta las piezas de una prenda según el tizado y las especificaciones de la ficha técnica.",multi:"Tiende, tiza, corta, habilita, ensambla y empaca prendas de vestir.",
+  crit:"Corta las piezas de una prenda respetando el tizado, el hilo de la tela y las tolerancias de la ficha técnica.",
+  producto:"juego de piezas cortadas",proceso:"el tendido, el tizado y el corte de la tela",herr:"mesa de corte, tiza, cortadora y ficha técnica",norma:"las normas de seguridad en el uso de cortadoras",exp:"confección industrial"},
+ "Carpintería Metálica":{ud:"Soldadura por arco eléctrico",cap:"Unir piezas metálicas mediante soldadura por arco eléctrico según especificaciones",tema:"los tipos de soldadura",
+  ind:"Suelda uniones a tope en platina de acero aplicando la técnica de arco eléctrico y las normas de seguridad.",multi:"Mide, corta, suelda, pinta, instala y presupuesta estructuras metálicas.",
+  crit:"Suelda uniones a tope en platina de acero cumpliendo los parámetros del procedimiento y las normas de seguridad.",
+  producto:"unión soldada a tope",proceso:"la preparación, el punteo y el cordón de soldadura",herr:"máquina de soldar, electrodos, careta y guantes",norma:"las normas de seguridad en soldadura",exp:"metalmecánica"},
+ "Acabados en Edificaciones y Obras Civiles":{ud:"Tarrajeo de muros",cap:"Ejecutar el tarrajeo de muros según especificaciones técnicas",tema:"los materiales de construcción",
+  ind:"Realiza el tarrajeo de un muro respetando el plomo, el nivel y las normas de seguridad.",multi:"Tarrajea, enchapa, pinta, instala y presupuesta acabados de una vivienda.",
+  crit:"Tarrajea un paño de muro respetando el plomo, el espesor indicado y las normas de seguridad.",
+  producto:"paño de muro tarrajeado",proceso:"la colocación de cintas, el lanzado de mezcla y el acabado",herr:"plancha, regla, nivel y badilejo",norma:"las normas de seguridad en obra",exp:"construcción"},
+ "Cuidados del Niño(a) y Adulto Mayor":{ud:"Cuidados básicos del adulto mayor",cap:"Brindar cuidados básicos al adulto mayor según protocolos y buen trato",tema:"las etapas del envejecimiento",
+  ind:"Aplica rutinas de higiene y alimentación al adulto mayor respetando los protocolos de cuidado y el buen trato.",multi:"Alimenta, asea, medica, acompaña, recrea y supervisa a niños y adultos mayores.",
+  crit:"Aplica una rutina de higiene al adulto mayor siguiendo el protocolo y demostrando trato respetuoso.",
+  producto:"rutina de higiene del adulto mayor",proceso:"la preparación, la ejecución y el registro de la rutina de higiene",herr:"kit de higiene, guantes y ficha de registro",norma:"los protocolos de bioseguridad y buen trato",exp:"servicios de cuidado"}
+};
+const VERBOS=["identific","explic","comprend","describ","reconoc","interpret","clasific","distingu","ejemplific","resum","compar","aplic","elabor","ejecut","realiz"];
+
+/* ===================================================================== ESTADO */
+const S={paso:-1,equipo:"",cetpro:"",esp:"",espNombre:"",pistas:0,inicio:null,r:{},salio:false};
+const TOTAL=6; let timer=null, vista=1;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const palabras=t=>t.trim().split(/\s+/).filter(Boolean).length;
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const E=()=>ESP[S.esp]||ESP["Panadería y Pastelería"];
+const mayus=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function mensaje(tipo,txt){const m=$("msg");if(!m)return;m.className="msg "+tipo;m.innerHTML=txt;}
+function mapa(){let h="";if(vista===1&&S.paso>=0&&!S.salio){for(let i=0;i<TOTAL;i++)h+=`<span class="${i<S.paso?"hecha":(i===S.paso?"actual":"")}">${i+1}</span>`;}$("mapa").innerHTML=h;}
+function tick(){if(!S.inicio)return;const s=Math.floor((Date.now()-S.inicio)/1000);$("chipTiempo").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function guardar(){try{localStorage.setItem("tallerCETPRO",JSON.stringify(S));}catch(e){}}
+
+/* Actividades por momento (se usan en la puerta 5 y en la sesión) */
+function actividades(){const e=E();return{
+ inicio:`Muestra un ${e.producto} con fallas y pregunta: ¿qué ocurrió en el proceso y cómo lo evitarían?`,
+ proceso:`Demuestra paso a paso ${e.proceso}; luego los estudiantes practican en parejas con ${e.herr}.`,
+ cierre:`Cada estudiante presenta su ${e.producto}, lo autoevalúa con la lista de cotejo y recibe retroalimentación.`};}
+
+/* ===================================================================== INICIO */
+function inicio(){
+  vista=1;mapa();
+  const opsC=CETPRO_UGEL03.map(c=>`<option>${esc(c)}</option>`).join("");
+  const opsE=Object.keys(ESP).map(e=>`<option>${esc(e)}</option>`).join("")+"<option>Otra</option>";
+  $("app").innerHTML=`
+  <div class="card">
+    <span class="etq">MOMENTO 1</span>
+    <h2>Laberinto: construyan su sesión de aprendizaje</h2>
+    <p>Son <b>6 puertas</b>. Cada respuesta correcta agrega una pieza a su sesión. Al salir descargarán la <b>sesión de aprendizaje completa</b> y su <b>lista de cotejo</b> en Word.</p>
+    <label for="equipo">Nombre del equipo</label><input type="text" id="equipo" maxlength="30" placeholder="Ej.: Los Innovadores">
+    <label for="cetpro">CETPRO</label><select id="cetpro"><option value="">Selecciona…</option>${opsC}</select>
+    <input type="text" id="cetproOtro" class="oculto" placeholder="Escribe el nombre del CETPRO" style="margin-top:6px">
+    <label for="esp">Programa de estudios</label><select id="esp"><option value="">Selecciona…</option>${opsE}</select>
+    <input type="text" id="espOtra" class="oculto" placeholder="Escribe el programa de estudios" style="margin-top:6px">
+    <p class="nota">Los ejemplos son didácticos; no reemplazan el programa de estudios oficial de su CETPRO.</p>
+    <div id="msg" class="msg"></div>
+    <div class="acciones"><button class="btn" id="btnIniciar">Entrar al laberinto</button></div>
+  </div>`;
+  $("cetpro").onchange=()=>$("cetproOtro").classList.toggle("oculto",$("cetpro").value!=="Otro");
+  $("esp").onchange=()=>$("espOtra").classList.toggle("oculto",$("esp").value!=="Otra");
+  $("btnIniciar").onclick=()=>{
+    const eq=$("equipo").value.trim();let c=$("cetpro").value;if(c==="Otro")c=$("cetproOtro").value.trim();
+    let e=$("esp").value,en=e;if(e==="Otra"){en=$("espOtra").value.trim();e="Panadería y Pastelería";}
+    if(!eq||!c||!en){mensaje("error","Completen el nombre del equipo, el CETPRO y el programa de estudios.");return;}
+    Object.assign(S,{equipo:eq,cetpro:c,esp:e,espNombre:en,paso:0,inicio:Date.now(),pistas:0,r:{},salio:false});
+    $("chipEquipo").textContent="Equipo: "+eq;clearInterval(timer);timer=setInterval(tick,1000);puerta();
+  };
+}
+
+/* ===================================================================== PUERTAS */
+const PUERTAS=[
+ {titulo:"El orden de los documentos",
+  contexto:()=>"En el CETPRO, la planificación va de lo general a lo específico.",
+  cuerpo:()=>{const d=mezclar(["Programa de estudios","Módulo formativo","Unidad didáctica (sílabo)","Sesión de aprendizaje (ficha de actividad)","Instrumento de evaluación"]);
+    const ops=d.map(x=>`<option>${x}</option>`).join("");let h='<p>Ordenen del más general (1) al más específico (5):</p><div class="ordenar">';
+    for(let i=1;i<=5;i++)h+=`<div class="item"><span class="num">${i}</span><select id="o${i}"><option value="">—</option>${ops}</select></div>`;return h+"</div>";},
+  validar:()=>{const ok=["Programa de estudios","Módulo formativo","Unidad didáctica (sílabo)","Sesión de aprendizaje (ficha de actividad)","Instrumento de evaluación"];
+    for(let i=1;i<=5;i++)if($("o"+i).value!==ok[i-1])return"El orden no es correcto. Empiecen por el documento más amplio.";return true;},
+  pista:"El programa de estudios se organiza en módulos; cada módulo, en unidades didácticas; cada unidad, en sesiones."},
+ {titulo:"El indicador de logro",
+  contexto:()=>`Unidad didáctica: <b>${esc(E().ud)}</b><br>Capacidad: ${esc(E().cap)}`,
+  cuerpo:()=>{const e=E();const ops=mezclar([{t:e.ind,v:"ok"},{t:"Conoce "+e.tema+".",v:"a"},{t:e.multi,v:"b"}]);
+    return"<p>¿Cuál indicador está bien redactado (un verbo observable + contenido + condición)?</p>"+ops.map(o=>`<label class="opcion"><input type="radio" name="ind" value="${o.v}"><span>${esc(o.t)}</span></label>`).join("");},
+  validar:()=>{const v=(document.querySelector('input[name=ind]:checked')||{}).value;if(!v)return"Elijan una opción.";
+    if(v==="a")return"\"Conoce\" no es un desempeño observable: ¿cómo lo evaluarían en el taller?";if(v==="b")return"Tiene demasiados verbos: un indicador evidencia un solo desempeño.";
+    S.r.ind=E().ind;return true;},
+  pista:"Un indicador se puede observar en el taller. Busquen un solo verbo de acción."},
+ {titulo:"El título de la sesión",
+  contexto:()=>`Indicador: <b>${esc(E().ind)}</b>`,
+  cuerpo:()=>`<label for="tit">Escriban el título de la sesión. Debe iniciar con un verbo en gerundio y decir qué se hará.</label><input type="text" id="tit" maxlength="120" placeholder="Ej.: Elaborando…">`,
+  validar:()=>{const t=$("tit").value.trim();const p=norm(t.split(/\s+/)[0]||"");
+    if(!/(ando|endo|yendo)$/.test(p))return"La primera palabra debe ser un gerundio (termina en -ando, -endo o -yendo).";
+    if(palabras(t)<4)return"El título es muy corto: agreguen qué y cómo (mínimo 4 palabras).";S.r.titulo=mayus(t);return true;},
+  pista:"Ej.: Elaborando pan de molde con la técnica de amasado mecánico."},
+ {titulo:"El propósito de aprendizaje",
+  contexto:()=>`Sesión: <b>${esc(S.r.titulo||"")}</b>`,
+  cuerpo:()=>`<label for="prop">Redacten el propósito en UNA sola oración (20 a 45 palabras): verbo + contenido + para qué.</label>
+   <textarea id="prop" placeholder="Ej.: Identificar … para …"></textarea><div class="contador" id="cont">0 palabras</div>`,
+  despues:()=>{$("prop").oninput=()=>$("cont").textContent=palabras($("prop").value)+" palabras";},
+  validar:()=>{let t=$("prop").value.trim().replace(/\s+/g," ");const n=palabras(t),tn=norm(t);
+    if(n<20||n>45)return`Tiene ${n} palabras. Debe tener entre 20 y 45.`;
+    const oraciones=t.replace(/[.!?;]+\s*$/,"").split(/[.!?;]+/).filter(x=>x.trim());
+    if(oraciones.length>1)return"Debe ser una sola oración: unan las ideas con \"para\" o \"mediante\".";
+    if(!VERBOS.some(v=>tn.split(/\s+/).slice(0,3).some(w=>w.startsWith(v))))return"Inicien con un verbo (identificar, explicar, aplicar, elaborar, reconocer…).";
+    if(!/\bpara\b/.test(tn))return"Falta el para qué: incluyan \"para…\".";
+    t=mayus(t);if(!/[.]$/.test(t))t+=".";S.r.proposito=t;return true;},
+  pista:"Estructura: verbo en infinitivo + contenido de la sesión + para + utilidad en el trabajo."},
+ {titulo:"La secuencia didáctica",
+  contexto:()=>"Inicio (motivación, saberes previos, conflicto cognitivo) · Proceso (entrada, elaboración, salida) · Cierre (aplicación, metacognición, evaluación).",
+  cuerpo:()=>{const a=actividades();S._act=a;const ops='<option value="">—</option><option value="inicio">Inicio</option><option value="proceso">Proceso</option><option value="cierre">Cierre</option>';
+    return"<p>Asignen cada actividad a su momento:</p>"+mezclar(["inicio","proceso","cierre"]).map(k=>`<div class="contexto">${esc(a[k])}</div><select id="a_${k}">${ops}</select>`).join("");},
+  validar:()=>{for(const k of["inicio","proceso","cierre"])if($("a_"+k).value!==k)return"Al menos una actividad está en otro momento.";S.r.act=S._act;return true;},
+  pista:"Inicio: despertar interés y plantear un reto. Proceso: demostrar y practicar. Cierre: presentar, autoevaluar y retroalimentar."},
+ {titulo:"El criterio de evaluación",
+  contexto:()=>`Indicador: <b>${esc(E().ind)}</b>`,
+  cuerpo:()=>{const e=E();const ops=mezclar([{t:e.crit,v:"ok"},{t:e.ud+".",v:"a"},{t:"El estudiante aprenderá "+e.tema+" durante la sesión.",v:"b"}]);
+    return"<p>¿Cuál es un criterio bien redactado (verbo en presente + contenido + condición)?</p>"+ops.map(o=>`<label class="opcion"><input type="radio" name="cri" value="${o.v}"><span>${esc(o.t)}</span></label>`).join("");},
+  validar:()=>{const v=(document.querySelector('input[name=cri]:checked')||{}).value;if(!v)return"Elijan una opción.";
+    if(v==="a")return"Es solo un tema: le falta el verbo y la condición.";if(v==="b")return"Está en futuro y no indica la condición de desempeño.";S.r.crit=E().crit;return true;},
+  pista:"Busquen el verbo en presente y la condición (\"respetando…\", \"siguiendo…\")."}
+];
+
+function puerta(){
+  vista=1;mapa();const p=PUERTAS[S.paso];
+  $("app").innerHTML=`<div class="card"><span class="etq">PUERTA ${S.paso+1} DE ${TOTAL}</span><h2>${p.titulo}</h2>
+    <div class="contexto">${p.contexto()}</div>${p.cuerpo()}<div id="msg" class="msg"></div>
+    <div class="acciones"><button class="btn" id="btnAbrir">Abrir puerta</button><button class="btn2" id="btnPista">Pedir pista</button></div></div>`;
+  if(p.despues)p.despues();
+  $("btnPista").onclick=()=>{if(!$("btnPista").dataset.u){S.pistas++;$("btnPista").dataset.u=1;$("chipPistas").textContent="Pistas: "+S.pistas;}mensaje("pista","Pista: "+esc(p.pista));};
+  $("btnAbrir").onclick=()=>{const r=p.validar();if(r!==true){mensaje("error",esc(r));return;}
+    mensaje("ok","Puerta abierta.");$("btnAbrir").disabled=true;setTimeout(()=>{S.paso++;if(S.paso>=TOTAL){S.salio=true;clearInterval(timer);tick();S.tiempo=$("chipTiempo").textContent;guardar();salida();}else puerta();},500);};
+  window.scrollTo(0,0);
+}
+
+/* ===================================================================== SESIÓN (documento) */
+function listaCotejo(){const e=E();return[
+ `Organiza ${e.herr} antes de iniciar el trabajo.`,
+ `Aplica ${e.norma} durante todo el proceso.`,
+ `Ejecuta ${e.proceso} siguiendo la secuencia demostrada.`,
+ `Entrega el ${e.producto} cumpliendo las especificaciones técnicas.`,
+ `Mantiene el orden y la limpieza de su área de trabajo.`];}
+
+function htmlSesion(){
+  const e=E(),a=S.r.act||actividades(),lc=listaCotejo();
+  const fila=(k,v)=>`<tr><td class="k">${k}</td><td>${esc(v)}</td></tr>`;
+  return`
+  <h2 style="text-align:center">SESIÓN DE APRENDIZAJE</h2>
+  <p style="text-align:center"><b>${esc(S.r.titulo)}</b></p>
+  <h3>I. DATOS INFORMATIVOS</h3>
+  <table>${fila("CETPRO",S.cetpro)}${fila("Programa de estudios",S.espNombre)}${fila("Unidad didáctica",e.ud)}${fila("Duración","6 horas")}${fila("Docente(s)","Equipo "+S.equipo)}${fila("Fecha","____ / ____ / ______")}</table>
+  <h3>II. PROPÓSITO DE APRENDIZAJE</h3><table><tr><td>${esc(S.r.proposito)}</td></tr></table>
+  <h3>III. CAPACIDAD, INDICADOR Y CRITERIO</h3>
+  <table>${fila("Capacidad",e.cap)}${fila("Indicador de logro",S.r.ind)}${fila("Criterio de evaluación",S.r.crit)}</table>
+  <h3>IV. SECUENCIA DIDÁCTICA</h3>
+  <table><tr><th>Momento</th><th>Estrategias y actividades</th><th>Recursos</th><th>Tiempo</th></tr>
+   <tr><td><b>Inicio</b></td><td><ul>
+     <li><b>Motivación:</b> ${esc(a.inicio)}</li>
+     <li><b>Saberes previos:</b> ¿Qué saben sobre ${esc(e.tema)}? ¿Qué han hecho antes en ${esc(e.exp)}?</li>
+     <li><b>Conflicto cognitivo:</b> ¿Qué pasaría si no se respetan ${esc(e.norma)} durante ${esc(e.proceso)}?</li>
+     <li>Se comunica el propósito y el criterio de evaluación.</li></ul></td>
+     <td>${esc(e.producto)} de muestra, preguntas orales</td><td>30 min</td></tr>
+   <tr><td><b>Proceso</b></td><td><ul>
+     <li><b>Entrada:</b> el docente presenta la hoja de información y explica ${esc(e.proceso)}.</li>
+     <li><b>Elaboración:</b> ${esc(a.proceso)} El docente acompaña y corrige.</li>
+     <li><b>Salida:</b> cada pareja explica los pasos que siguió y las dificultades que tuvo.</li></ul></td>
+     <td>${esc(e.herr)}; hoja de información</td><td>4 h 30 min</td></tr>
+   <tr><td><b>Cierre</b></td><td><ul>
+     <li><b>Aplicación y evaluación:</b> ${esc(a.cierre)}</li>
+     <li><b>Metacognición:</b> ¿Qué aprendí? ¿Cómo lo aprendí? ¿Para qué me sirve en el trabajo?</li>
+     <li><b>Transferencia:</b> ¿Dónde aplicarían este procedimiento en una empresa o emprendimiento?</li></ul></td>
+     <td>Lista de cotejo</td><td>1 h</td></tr></table>
+  <h3>V. EVALUACIÓN</h3>
+  <table><tr><th>Criterio</th><th>Técnica</th><th>Instrumento</th></tr><tr><td>${esc(S.r.crit)}</td><td>Observación</td><td>Lista de cotejo</td></tr></table>
+  <h3>ANEXO: LISTA DE COTEJO</h3>
+  <table>${fila("Indicador de logro",S.r.ind)}${fila("Estudiante","______________________________")}</table>
+  <table><tr><th>N.°</th><th>Ítem observable</th><th>Sí</th><th>No</th><th>Observaciones</th></tr>
+   ${lc.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x)}</td><td></td><td></td><td></td></tr>`).join("")}</table>
+  <p class="nota">Elaborado en el taller "Innovación pedagógica con IA" – Grupo Horizonte. Ejemplo didáctico: ajústelo al programa de estudios de su CETPRO.</p>`;
+}
+
+function codigoSalida(){const b=S.equipo+"|"+S.cetpro+"|"+S.espNombre+"|"+S.pistas;let h=0;for(const c of b)h=(h*31+c.charCodeAt(0))>>>0;
+  const L="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++){s+=L[h%L.length];h=Math.floor(h/L.length)+i*7;}return s;}
+
+function descargarWord(){
+  const css="body{font-family:Arial;font-size:11pt}h2{color:#0f2a8f;font-size:14pt}h3{color:#0f2a8f;font-size:11pt;margin:12pt 0 4pt}table{border-collapse:collapse;width:100%;margin-bottom:6pt}td,th{border:1px solid #999;padding:4pt;vertical-align:top;font-size:10pt}th{background:#1d3fcf;color:#fff}td.k{width:34%;font-weight:bold;background:#eef2fb}ul{margin:0}";
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Sesión</title><style>${css}</style></head><body>${htmlSesion().replace(/<table>/g,'<table border="1" cellspacing="0" cellpadding="5" width="100%">').replace(/<td class="k">([^<]*)<\/td>/g,'<td class="k" width="34%" bgcolor="#eef2fb"><b>$1</b></td>').replace(/<th>/g,'<th bgcolor="#1d3fcf">')}</body></html>`;
+  const blob=new Blob(["﻿",html],{type:"application/msword"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Sesion_"+S.equipo.replace(/[^\wÁÉÍÓÚáéíóúÑñ-]+/g,"_")+".doc";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+
+function salida(){
+  vista=1;mapa();
+  $("app").innerHTML=`
+  <div class="card no-print"><span class="etq">SALIERON DEL LABERINTO</span><h2>Código de salida</h2>
+    <div class="codigo">${codigoSalida()}</div>
+    <p style="text-align:center">Tiempo: <b>${esc(S.tiempo||"")}</b> · Pistas: <b>${S.pistas}</b><br>Muestren este código al jurado.</p>
+    <div class="acciones" style="justify-content:center">
+      <button class="btn3" id="btnWord">Descargar sesión (Word)</button>
+      <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+      <button class="btn2" id="btnM2">Ir al Momento 2</button></div>
+    <div id="msg" class="msg"></div></div>
+  <div class="card doc">${htmlSesion()}</div>`;
+  $("btnWord").onclick=()=>{descargarWord();mensaje("ok","Descarga iniciada: revisen la carpeta de descargas.");};
+  $("btnM2").onclick=()=>irA(2);
+  window.scrollTo(0,0);
+}
+
+/* ===================================================================== MOMENTO 2: LABORATORIO RITA */
+const PRODUCTOS={
+ sesion:"la sesión de aprendizaje completa (propósito; inicio, proceso y cierre con actividades, recursos y tiempos; evaluación)",
+ hoja:"la hoja de información para el estudiante, con explicación paso a paso y medidas de seguridad",
+ cotejo:"una lista de cotejo de 6 ítems observables, con columnas Sí, No y Observaciones",
+ rubrica:"una rúbrica analítica de 4 criterios y 4 niveles de logro",
+ prueba:"una prueba objetiva de 10 preguntas en formato AIKEN, con una sola respuesta correcta",
+ juego:"un juego didáctico (bingo técnico, cartas con los pasos del procedimiento o trivia de seguridad) para el cierre de la sesión, con objetivo, reglas, materiales, duración de 20 minutos y su relación con el indicador de logro",
+ agente:"las instrucciones para un agente didáctico (un chat de apoyo para el estudiante)"};
+/* Ruleta de situaciones: adaptado del ejercicio "Agentes didácticos" (Ramírez Martinell, Universidad Veracruzana) */
+const SITUACIONES=[
+ {t:"Comprensión de errores",d:"un estudiante cometió un error en el procedimiento del taller y no entiende por qué"},
+ {t:"Comprensión de la hoja de información",d:"los estudiantes no comprenden la hoja de información técnica de la sesión"},
+ {t:"Uso de fuentes",d:"un estudiante copió información de internet sin verificarla ni citar la fuente"},
+ {t:"Preparación para la evaluación práctica",d:"un estudiante debe prepararse para su evaluación práctica con lista de cotejo"},
+ {t:"Exposición del producto",d:"un estudiante debe exponer y sustentar su producto ante sus compañeros o un cliente"}];
+let R={R:null,I:null,T:"sesion",A:null,sit:null};
+
+function opcionesRITA(){
+  const e=E(),esp=S.espNombre||"su especialidad";
+  return{
+   R:[{v:3,t:`Actúa como especialista en diseño curricular de educación técnico-productiva (CETPRO), con experiencia en ${e.exp}.`},
+      {v:2,t:`Actúa como docente de ${esp}.`},
+      {v:0,t:"Ayúdame con una tarea."}],
+   I:[{v:3,t:"Antes de responder, hazme hasta 3 preguntas si falta información y explica brevemente por qué tomas cada decisión."},
+      {v:1,t:"Responde de forma amable."},
+      {v:0,t:"(Sin indicaciones de interacción)"}],
+   A:[{v:3,t:"Usa lenguaje sencillo para estudiantes de CETPRO, organiza el resultado en tablas, toma como referencia los Lineamientos Académicos Generales (RVM N.° 188-2020-MINEDU) y ajusta la propuesta si te pido cambios."},
+      {v:1,t:"Hazlo corto."},
+      {v:0,t:"(Sin condiciones de ajuste)"}]};
+}
+function tareaTexto(){
+  const e=E();const d=S.r||{};
+  if(R.T==="agente"){const s=R.sit!==null?SITUACIONES[R.sit].d:"(giren la ruleta)";
+    return `Elabora ${PRODUCTOS.agente} de ${S.espNombre||"mi especialidad"} de un CETPRO, para esta situación: ${s}. Indica cómo debe saludar, qué preguntas debe hacer y cómo debe guiar al estudiante paso a paso sin darle la respuesta directa.`+(d.ind?`\nIndicador de logro relacionado: ${d.ind}`:"");}
+  let t=`Elabora ${PRODUCTOS[R.T]}`;
+  if(d.titulo){t+=` para la sesión "${d.titulo}" del programa de estudios ${S.espNombre}, unidad didáctica "${e.ud}".`;
+    t+=`\nPropósito: ${d.proposito}\nIndicador de logro: ${d.ind}\nCriterio de evaluación: ${d.crit}`;}
+  else t+=` para una sesión de ${S.espNombre||"mi especialidad"} en un CETPRO.`;
+  return t;
+}
+function armarPrompt(){const o=opcionesRITA();const p=[];
+  if(R.R!==null)p.push(o.R[R.R].t);
+  if(R.I!==null&&o.I[R.I].v>0)p.push(o.I[R.I].t);
+  p.push(tareaTexto());
+  if(R.A!==null&&o.A[R.A].v>0)p.push(o.A[R.A].t);
+  return p.join("\n\n");}
+function puntaje(){const o=opcionesRITA();let s=3;["R","I","A"].forEach(k=>{if(R[k]!==null)s+=o[k][R[k]].v;});return s;} // T vale 3
+
+function laboratorio(){
+  vista=2;mapa();
+  if(!S.equipo){ // entrada directa al Momento 2
+    const opsE=Object.keys(ESP).map(e=>`<option>${esc(e)}</option>`).join("");
+    $("app").innerHTML=`<div class="card"><span class="etq">MOMENTO 2</span><h2>Laboratorio RITA</h2>
+      <p>Para usar los datos de su sesión, completen primero el Momento 1. También pueden empezar aquí:</p>
+      <label>Nombre del equipo</label><input type="text" id="eq2" maxlength="30">
+      <label>Programa de estudios</label><select id="esp2">${opsE}</select>
+      <div id="msg" class="msg"></div><div class="acciones"><button class="btn" id="btnL">Entrar al laboratorio</button><button class="btn2" id="btnV">Ir al Momento 1</button></div></div>`;
+    $("btnL").onclick=()=>{const q=$("eq2").value.trim();if(!q){mensaje("error","Escriban el nombre del equipo.");return;}
+      Object.assign(S,{equipo:q,esp:$("esp2").value,espNombre:$("esp2").value,cetpro:"",r:{}});$("chipEquipo").textContent="Equipo: "+q;laboratorio();};
+    $("btnV").onclick=()=>irA(1);return;
+  }
+  const o=opcionesRITA();
+  const bloque=(k,nombre,desc)=>`<div class="comp ${k}"><h4>${k} · ${nombre}</h4><div class="nota">${desc}</div>
+    ${mezclar(o[k].map((x,i)=>({x,i}))).map(({x,i})=>`<label class="opcion ${R[k]===i?"sel":""}"><input type="radio" name="r${k}" value="${i}" ${R[k]===i?"checked":""}><span>${esc(x.t)}</span></label>`).join("")}</div>`;
+  $("app").innerHTML=`
+  <div class="card"><span class="etq">MOMENTO 2</span><h2>Laboratorio RITA: armen su prompt y pruébenlo</h2>
+   <p>Elijan una opción en cada componente. El medidor muestra la fuerza del prompt. Meta: <b>12/12</b>.</p>
+   ${bloque("R","Rol","Quién responde: punto de vista y nivel de experiencia.")}
+   ${bloque("I","Interacción","Cómo se relaciona con ustedes: preguntas, explicaciones, acompañamiento.")}
+   <div class="comp T"><h4>T · Tarea</h4><div class="nota">Qué debe producir exactamente.</div>
+     <select id="rT">${Object.entries({sesion:"Sesión de aprendizaje completa",hoja:"Hoja de información",cotejo:"Lista de cotejo",rubrica:"Rúbrica",prueba:"Prueba objetiva (AIKEN)",juego:"Juego didáctico para mi sesión",agente:"Agente didáctico (ruleta de situaciones)"}).map(([k,v])=>`<option value="${k}" ${R.T===k?"selected":""}>${v}</option>`).join("")}</select>
+     <div id="ruleta" class="${R.T==="agente"?"":"oculto"}" style="margin-top:10px">
+       <div class="contexto" id="sitTxt">${R.sit!==null?"<b>"+esc(SITUACIONES[R.sit].t)+":</b> "+esc(SITUACIONES[R.sit].d):"Giren la ruleta para recibir su situación."}</div>
+       <button class="btn3" id="btnGirar">Girar ruleta</button></div></div>
+   ${bloque("A","Adaptabilidad","Condiciones de ajuste: nivel, formato, norma, cambios.")}
+   <h3 style="color:var(--azul2);margin:14px 0 4px">Fuerza del prompt: <span id="pts">0</span>/12</h3>
+   <div class="medidor"><div id="bar" style="width:0%"></div></div><div class="nota" id="ptsMsg"></div>
+   <h3 style="color:var(--azul2);margin:14px 0 4px">Su prompt</h3><div class="prompt" id="prompt"></div>
+   <div id="msg" class="msg"></div>
+   <p class="nota" style="margin-top:10px">1) Toquen una IA: el prompt se copia y se abre el chat. 2) Peguen (mantener presionado → Pegar) y envíen.</p>
+   <div class="ias">
+     <button class="btn" data-url="https://chatgpt.com/">ChatGPT</button>
+     <button class="btn" data-url="https://gemini.google.com/app">Gemini</button>
+     <button class="btn" data-url="https://claude.ai/new">Claude</button>
+     <button class="btn" data-url="https://copilot.microsoft.com/">Copilot</button></div>
+   <div class="acciones"><button class="btn2" id="btnCopiar">Solo copiar</button></div>
+  </div>
+  <div class="card"><span class="etq">VERIFICACIÓN</span><h2>¿La respuesta de la IA se puede usar?</h2>
+   <p>Lean la respuesta y marquen lo que sí cumple:</p>
+   ${["Corresponde al programa de estudios y a la unidad didáctica.","El indicador, el criterio y las actividades hablan del mismo desempeño.","Los tiempos suman la duración de la sesión (6 horas).","Usa vocabulario técnico correcto de la especialidad.","No inventa normas, datos ni enlaces (verifiqué lo que cita).","Puedo aplicarlo con los recursos reales de mi taller."].map((x,i)=>`<label class="check"><input type="checkbox" class="chk"><span>${x}</span></label>`).join("")}
+   <div id="sello" class="sello"></div>
+  </div>`;
+  ["R","I","A"].forEach(k=>document.querySelectorAll(`input[name=r${k}]`).forEach(inp=>inp.onchange=()=>{R[k]=+inp.value;
+    document.querySelectorAll(`input[name=r${k}]`).forEach(x=>x.closest(".opcion").classList.toggle("sel",x.checked));actualizar();}));
+  $("rT").onchange=()=>{R.T=$("rT").value;$("ruleta").classList.toggle("oculto",R.T!=="agente");actualizar();};
+  $("btnGirar").onclick=girar;
+  document.querySelectorAll(".ias button").forEach(b=>b.onclick=()=>enviar(b.dataset.url));
+  $("btnCopiar").onclick=()=>copiar(armarPrompt()).then(()=>mensaje("ok","Prompt copiado."),()=>mensaje("pista","Seleccionen el texto del prompt y cópienlo."));
+  document.querySelectorAll(".chk").forEach(c=>c.onchange=sello);
+  actualizar();sello();window.scrollTo(0,0);
+}
+function girar(){const b=$("btnGirar");b.disabled=true;let n=0;const total=14+Math.floor(Math.random()*SITUACIONES.length);
+  const paso=()=>{const i=n%SITUACIONES.length;$("sitTxt").innerHTML="<b>"+esc(SITUACIONES[i].t)+"</b>";n++;
+    if(n<=total)setTimeout(paso,60+n*12);else{R.sit=i;$("sitTxt").innerHTML="<b>"+esc(SITUACIONES[i].t)+":</b> "+esc(SITUACIONES[i].d);b.disabled=false;actualizar();}};paso();}
+function actualizar(){const p=puntaje();$("pts").textContent=p;$("bar").style.width=(p/12*100)+"%";
+  const falt=["R","I","A"].filter(k=>R[k]===null);
+  $("ptsMsg").textContent=falt.length?("Falta elegir: "+falt.join(", ")):(p===12?"Prompt fuerte: listo para probar.":"Pueden mejorarlo: revisen las opciones con menos detalle.");
+  $("prompt").textContent=armarPrompt();}
+function sello(){const n=document.querySelectorAll(".chk:checked").length;const s=$("sello");
+  if(n===6){s.textContent="Sello docente: APTO PARA USAR";s.style.background="#e7f6ee";s.style.color="#1f8a4c";}
+  else if(n>=4){s.textContent=`Usable con ajustes (${n}/6)`;s.style.background="#fff6e5";s.style.color="#8a5a00";}
+  else{s.textContent=`Requiere revisión (${n}/6)`;s.style.background="#fdecea";s.style.color="#c0392b";}}
+function copiar(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+  return new Promise((ok,no)=>{const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0";document.body.appendChild(x);x.select();let r=false;try{r=document.execCommand("copy");}catch(e){}x.remove();r?ok():no();});}
+function enviar(url){
+  if(puntaje()<12&&["R","I","A"].some(k=>R[k]===null)){mensaje("error","Completen R, I y A antes de probar.");return;}
+  if(R.T==="agente"&&R.sit===null){mensaje("error","Giren la ruleta antes de probar.");return;}
+  const t=armarPrompt();
+  copiar(t).then(()=>{mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");window.open(url,"_blank");},
+    ()=>{mensaje("pista","No se pudo copiar automáticamente: seleccionen el texto del prompt, cópienlo y luego abran la IA.");});
+}
+
+/* ===================================================================== NAVEGACIÓN */
+function irA(n){[0,1,2].forEach(i=>$("tab"+i).classList.toggle("activa",n===i));
+  if(n===0)rompehielo();else if(n===2)laboratorio();else if(S.salio)salida();else if(S.paso>=0)puerta();else inicio();}
+$("tab0").onclick=()=>irA(0);$("tab1").onclick=()=>irA(1);$("tab2").onclick=()=>irA(2);
+
+/* ===================================================================== ROMPEHIELO */
+function rompehielo(){
+  vista=0;mapa();
+  const esp=S.espNombre||"mi especialidad";
+  const P=[
+   {t:"Rap de seguridad",p:`Escribe un rap de 8 líneas, divertido y respetuoso, que explique a estudiantes de ${esp} de un CETPRO por qué deben cumplir las normas de seguridad en el taller.`},
+   {t:"Narración deportiva",p:"Explica qué es un indicador de logro como si fueras un narrador de fútbol relatando un gol en la final. Máximo 6 líneas."},
+   {t:"Trabalenguas del taller",p:`Crea un trabalenguas corto con los nombres de las herramientas o insumos de un taller de ${esp}.`},
+   {t:"Mi taller en 2040",p:`Genera una imagen de un taller de ${esp} de un CETPRO peruano en el año 2040, con estudiantes trabajando con tecnología.`}];
+  $("app").innerHTML=`<div class="card"><span class="etq">ROMPEHIELO</span><h2>4 prompts divertidos</h2>
+    <p>Elijan uno, tóquenlo para copiarlo y ábranlo en una IA. Los resultados más creativos se proyectan.</p>
+    <label>Programa de estudios (opcional)</label><input type="text" id="espR" value="${esc(S.espNombre||"")}" placeholder="Ej.: Panadería y Pastelería">
+    ${P.map((x,i)=>`<div class="comp"><h4>${i+1}. ${x.t}</h4><div class="prompt" id="rp${i}">${esc(x.p)}</div>
+      <div class="acciones"><button class="btn2" data-i="${i}" data-url="https://chatgpt.com/">ChatGPT</button><button class="btn2" data-i="${i}" data-url="https://gemini.google.com/app">Gemini</button></div></div>`).join("")}
+    <div id="msg" class="msg"></div><p class="nota">La imagen (prompt 4) funciona en Gemini o ChatGPT.</p></div>`;
+  $("espR").onchange=()=>{S.espNombre=$("espR").value.trim();rompehielo();};
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const t=$("rp"+b.dataset.i).textContent;
+    copiar(t).then(()=>{mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");window.open(b.dataset.url,"_blank");},()=>mensaje("pista","Seleccionen el texto y cópienlo."));});
+  window.scrollTo(0,0);
+}
+inicio();
+</script>
+</body>
+</html>
