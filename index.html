@@ -430,14 +430,29 @@ function sello(){const n=document.querySelectorAll(".chk:checked").length;const 
   if(n===6){s.textContent="Sello docente: APTO PARA USAR";s.style.background="#e7f6ee";s.style.color="#1f8a4c";}
   else if(n>=4){s.textContent=`Usable con ajustes (${n}/6)`;s.style.background="#fff6e5";s.style.color="#8a5a00";}
   else{s.textContent=`Requiere revisión (${n}/6)`;s.style.background="#fdecea";s.style.color="#c0392b";}}
+
+/* Copia y abre la IA en el MISMO toque (los celulares bloquean ventanas abiertas después de una espera). */
+function copiarSync(texto){
+  const x=document.createElement("textarea");x.value=texto;x.setAttribute("readonly","");
+  x.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(x);
+  x.focus();x.select();try{x.setSelectionRange(0,texto.length);}catch(e){}
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}x.remove();
+  if(navigator.clipboard&&window.isSecureContext){try{navigator.clipboard.writeText(texto).catch(()=>{});ok=true;}catch(e){}}
+  return ok;}
+function copiarYAbrir(texto,url){
+  const ok=copiarSync(texto);
+  const w=window.open(url,"_blank");
+  if(!w){mensaje("pista",(ok?"Prompt copiado. ":"")+`El navegador no abrió la IA: <a href="${url}" target="_blank" rel="noopener"><b>toquen aquí para abrirla</b></a>, luego mantener presionado → Pegar → Enviar.`);return;}
+  if(ok)mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");
+  else mensaje("pista","Se abrió la IA, pero no se pudo copiar: regresen, mantengan presionado el texto del prompt, cópienlo y péguenlo en el chat.");
+}
 function copiar(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
   return new Promise((ok,no)=>{const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0";document.body.appendChild(x);x.select();let r=false;try{r=document.execCommand("copy");}catch(e){}x.remove();r?ok():no();});}
 function enviar(url){
   if(puntaje()<12&&["R","I","A"].some(k=>R[k]===null)){mensaje("error","Completen R, I y A antes de probar.");return;}
   if(R.T==="agente"&&R.sit===null){mensaje("error","Giren la ruleta antes de probar.");return;}
   const t=armarPrompt();
-  copiar(t).then(()=>{mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");window.open(url,"_blank");},
-    ()=>{mensaje("pista","No se pudo copiar automáticamente: seleccionen el texto del prompt, cópienlo y luego abran la IA.");});
+  copiarYAbrir(t,url);
 }
 
 /* ===================================================================== NAVEGACIÓN */
@@ -469,7 +484,7 @@ function rompehielo(){
   document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{
     if(!$("espR").value.trim()&&b.dataset.i!=="1"){mensaje("error","Primero escriban su programa de estudios o especialidad.");$("espR").focus();return;}
     const t=$("rp"+b.dataset.i).textContent;
-    copiar(t).then(()=>{mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");window.open(b.dataset.url,"_blank");},()=>mensaje("pista","Seleccionen el texto y cópienlo."));});
+    copiarYAbrir(t,b.dataset.url);});
   window.scrollTo(0,0);
 }
 irA(inicial());
