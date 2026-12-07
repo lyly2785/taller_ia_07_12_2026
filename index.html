@@ -72,8 +72,8 @@
   <h1>Taller CETPRO con IA</h1>
   <p>Innovación pedagógica: unidades didácticas y sesiones de aprendizaje</p>
   <div class="tabs">
-    <button class="tab" id="tab0">Rompehielo</button>
-    <button class="tab activa" id="tab1">1 · Laberinto</button>
+    <button class="tab activa" id="tab0">Rompehielo</button>
+    <button class="tab" id="tab1">1 · Laberinto</button>
     <button class="tab" id="tab2">2 · Lab RITA</button>
   </div>
   <div class="barra" id="barra">
@@ -444,28 +444,35 @@ function enviar(url){
 function irA(n){[0,1,2].forEach(i=>$("tab"+i).classList.toggle("activa",n===i));
   if(n===0)rompehielo();else if(n===2)laboratorio();else if(S.salio)salida();else if(S.paso>=0)puerta();else inicio();}
 $("tab0").onclick=()=>irA(0);$("tab1").onclick=()=>irA(1);$("tab2").onclick=()=>irA(2);
+function inicial(){const h=(location.hash||"").toLowerCase();return h.includes("laberinto")?1:(h.includes("rita")?2:0);}
 
 /* ===================================================================== ROMPEHIELO */
 function rompehielo(){
   vista=0;mapa();
-  const esp=S.espNombre||"mi especialidad";
-  const P=[
+  const P=esp=>[
    {t:"Rap de seguridad",p:`Escribe un rap de 8 líneas, divertido y respetuoso, que explique a estudiantes de ${esp} de un CETPRO por qué deben cumplir las normas de seguridad en el taller.`},
    {t:"Narración deportiva",p:"Explica qué es un indicador de logro como si fueras un narrador de fútbol relatando un gol en la final. Máximo 6 líneas."},
    {t:"Trabalenguas del taller",p:`Crea un trabalenguas corto con los nombres de las herramientas o insumos de un taller de ${esp}.`},
    {t:"Mi taller en 2040",p:`Genera una imagen de un taller de ${esp} de un CETPRO peruano en el año 2040, con estudiantes trabajando con tecnología.`}];
+  const ps=P(S.espNombre||"mi especialidad");
   $("app").innerHTML=`<div class="card"><span class="etq">ROMPEHIELO</span><h2>4 prompts divertidos</h2>
-    <p>Elijan uno, tóquenlo para copiarlo y ábranlo en una IA. Los resultados más creativos se proyectan.</p>
-    <label>Programa de estudios (opcional)</label><input type="text" id="espR" value="${esc(S.espNombre||"")}" placeholder="Ej.: Panadería y Pastelería">
-    ${P.map((x,i)=>`<div class="comp"><h4>${i+1}. ${x.t}</h4><div class="prompt" id="rp${i}">${esc(x.p)}</div>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li><b>Primero</b> escriban su programa de estudios o especialidad.</li>
+      <li>Elijan uno de los prompts y toquen <b>ChatGPT</b> o <b>Gemini</b>: el prompt se copia solo y se abre la IA.</li>
+      <li>En el chat: mantener presionado → <b>Pegar</b> → <b>Enviar</b>.</li></ol>
+    <p>Los resultados más creativos se proyectan.</p>
+    <label for="espR">Programa de estudios o especialidad</label><input type="text" id="espR" value="${esc(S.espNombre||"")}" placeholder="Ej.: Panadería y Pastelería">
+    ${ps.map((x,i)=>`<div class="comp"><h4>${i+1}. ${x.t}</h4><div class="prompt" id="rp${i}">${esc(x.p)}</div>
       <div class="acciones"><button class="btn2" data-i="${i}" data-url="https://chatgpt.com/">ChatGPT</button><button class="btn2" data-i="${i}" data-url="https://gemini.google.com/app">Gemini</button></div></div>`).join("")}
     <div id="msg" class="msg"></div><p class="nota">La imagen (prompt 4) funciona en Gemini o ChatGPT.</p></div>`;
-  $("espR").onchange=()=>{S.espNombre=$("espR").value.trim();rompehielo();};
-  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const t=$("rp"+b.dataset.i).textContent;
+  $("espR").oninput=()=>{S.espNombre=$("espR").value.trim();P(S.espNombre||"mi especialidad").forEach((x,i)=>$("rp"+i).textContent=x.p);};
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{
+    if(!$("espR").value.trim()&&b.dataset.i!=="1"){mensaje("error","Primero escriban su programa de estudios o especialidad.");$("espR").focus();return;}
+    const t=$("rp"+b.dataset.i).textContent;
     copiar(t).then(()=>{mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");window.open(b.dataset.url,"_blank");},()=>mensaje("pista","Seleccionen el texto y cópienlo."));});
   window.scrollTo(0,0);
 }
-inicio();
+irA(inicial());
 </script>
 </body>
 </html>
