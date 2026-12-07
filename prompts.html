@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts RITA – Del sílabo a la sesión (CETPRO)</title>
+<style>
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#eef2fb;color:#1b2333;line-height:1.5}
+  header{background:linear-gradient(135deg,#0f2a8f,#1d3fcf);color:#fff;padding:16px}
+  header h1{margin:0;font-size:1.2rem} header p{margin:4px 0 0;font-size:.88rem;opacity:.9}
+  main{max-width:820px;margin:0 auto;padding:14px}
+  .card{background:#fff;border:1px solid #d5dcef;border-radius:14px;padding:16px;margin-bottom:16px}
+  .etq{display:inline-block;background:#f26b1d;color:#fff;font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:6px}
+  h2{margin:6px 0;color:#0f2a8f;font-size:1.1rem}
+  .prompt{white-space:pre-wrap;background:#f4f6fd;border:1px dashed #1d3fcf;padding:12px;border-radius:10px;font-size:.92rem}
+  .prompt b{color:#0f2a8f}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+  .b1{background:#1d3fcf;color:#fff}.b2{background:#fff;color:#1d3fcf;border:1px solid #1d3fcf}
+  .msg{margin-top:8px;font-size:.9rem;color:#1f8a4c;min-height:1.2em}
+  .nota{font-size:.85rem;color:#5b6478}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prompts RITA: del sílabo a la sesión</h1>
+  <p>Charla-taller "Innovación pedagógica con IA" · Grupo Horizonte · 07/12/2026</p>
+</header>
+<main>
+  <div class="card">
+    <span class="etq">PASO 1</span>
+    <h2>El sílabo con un prompt RITA</h2>
+    <p class="nota">Péguelo en ChatGPT (no necesita adjuntar archivos: los datos van en el prompt). Resultado: el sílabo en Word.</p>
+    <div class="prompt" id="p1"><b>Rol:</b> Actúa como especialista en diseño curricular de educación técnico-productiva (CETPRO), programa de estudios Panadería y Pastelería.
+<b>Interacción:</b> Datos de la unidad didáctica: CETPRO Santa Vicenta María (UGEL 03); nivel Auxiliar Técnico; módulo Elaboración de Productos de Panadería; unidad didáctica Panadería Básica y Panes Comerciales; 3 créditos (1 teórico y 2 prácticos); 80 horas; periodo 2026-II.
+Unidad de competencia: Realizar el mezclado de la materia prima e insumos, según procedimientos establecidos y normativa correspondiente.
+Capacidad: Elaborar diversos tipos de panes comerciales aplicando técnicas de panificación directa y controlando los parámetros de tiempo, temperatura e higiene según ficha técnica.
+Indicadores de logro: C1 I1 Realiza el pesado de la materia prima, insumos y aditivos, de acuerdo con las unidades de medida, ficha técnica y plan de producción. C1 I2 Ejecuta el amasado y sobado hasta lograr el desarrollo óptimo del gluten (punto de ventana) según el tipo de masa. C1 I3 Controla los tiempos y temperaturas de fermentación, corte, formado y horneado para obtener productos con estándares de calidad comercial.
+Pregúntame si falta un dato.
+<b>Tarea:</b> Elabora el sílabo con: datos generales, sumilla (máximo 80 palabras), unidad de competencia, capacidad, indicadores de logro, programación de 13 sesiones (título con verbo en gerundio, indicador asociado, contenidos, recursos y horas), metodología, evaluación y bibliografía.
+<b>Adaptabilidad:</b> Horas de las sesiones que sumen 80; escala vigesimal con nota mínima aprobatoria 13 (RVM N.° 188-2020-MINEDU); sin niveles AD, A, B, C; no inventes normas ni enlaces; entrégalo en un archivo Word (.docx) descargable.</div>
+    <div class="acciones"><button class="b1" data-p="p1" data-ia="gpt">Abrir en ChatGPT</button><button class="b2" data-p="p1">Copiar</button></div>
+    <div class="msg" id="m1"></div>
+  </div>
+
+  <div class="card">
+    <span class="etq">PASO 2</span>
+    <h2>Del sílabo a la sesión</h2>
+    <p class="nota">En el mismo chat del Paso 1, o en uno nuevo adjuntando el Word del sílabo. Resultado: la ficha de actividad (sesión) en Word.</p>
+    <div class="prompt" id="p2"><b>Rol:</b> Actúa como docente de taller de Panadería y Pastelería en un CETPRO.
+<b>Interacción:</b> Adjunto el sílabo de mi unidad didáctica. Esta sesión trabaja el indicador C1 I1 (pesado de insumos para pan francés con el porcentaje panadero); duración: 225 minutos. Pregúntame si falta un dato.
+<b>Tarea:</b> Elabora la ficha de actividad: información general; inicio (motivación, saberes previos, conflicto cognitivo), proceso (entrada, elaboración, salida) y cierre (aplicación, metacognición, evaluación), con estrategias, recursos y tiempos; y evaluación: indicador, criterio, técnica e instrumento.
+<b>Adaptabilidad:</b> Tiempos que sumen 225 minutos; criterios observables; escala vigesimal con nota mínima 13 (RVM N.° 188-2020-MINEDU); sin niveles AD, A, B, C; entrégalo en un archivo Word (.docx) descargable.</div>
+    <div class="acciones"><button class="b1" data-p="p2" data-ia="gpt">Abrir en ChatGPT</button><button class="b2" data-p="p2">Copiar</button></div>
+    <div class="msg" id="m2"></div>
+  </div>
+  <p class="nota">La IA propone; el docente revisa y decide. Verifique tiempos, indicadores y que la bibliografía exista.</p>
+</main>
+<script>
+function copiarSync(t){const x=document.createElement("textarea");x.value=t;x.setAttribute("readonly","");x.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(x);x.focus();x.select();try{x.setSelectionRange(0,t.length);}catch(e){}let ok=false;try{ok=document.execCommand("copy");}catch(e){}x.remove();if(navigator.clipboard&&window.isSecureContext){try{navigator.clipboard.writeText(t).catch(()=>{});ok=true;}catch(e){}}return ok;}
+document.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.p,t=document.getElementById(id).innerText,m=document.getElementById(id==="p1"?"m1":"m2");
+  const ok=copiarSync(t);
+  if(b.dataset.ia==="gpt"){const w=window.open("https://chatgpt.com/?q="+encodeURIComponent(t),"_blank");
+    m.textContent=w?"Se abrió ChatGPT con el prompt. Si no aparece escrito, pegue con Ctrl+V (o mantener presionado → Pegar).":"El navegador bloqueó la ventana: el prompt está copiado; abra chatgpt.com y pegue.";}
+  else m.textContent=ok?"Prompt copiado.":"No se pudo copiar: seleccione el texto y cópielo.";
+});
+</script>
+</body>
+</html>

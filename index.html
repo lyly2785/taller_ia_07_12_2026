@@ -441,9 +441,12 @@ function copiarSync(texto){
   return ok;}
 function copiarYAbrir(texto,url){
   const ok=copiarSync(texto);
+  const esGPT=url.includes("chatgpt.com");
+  if(esGPT)url="https://chatgpt.com/?q="+encodeURIComponent(texto);
   const w=window.open(url,"_blank");
   if(!w){mensaje("pista",(ok?"Prompt copiado. ":"")+`El navegador no abrió la IA: <a href="${url}" target="_blank" rel="noopener"><b>toquen aquí para abrirla</b></a>, luego mantener presionado → Pegar → Enviar.`);return;}
-  if(ok)mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");
+  if(esGPT)mensaje("ok","Se abrió ChatGPT con el prompt ya escrito. Si no aparece, peguen: mantener presionado → Pegar → Enviar.");
+  else if(ok)mensaje("ok","Prompt copiado. En el chat: mantener presionado → Pegar → Enviar.");
   else mensaje("pista","Se abrió la IA, pero no se pudo copiar: regresen, mantengan presionado el texto del prompt, cópienlo y péguenlo en el chat.");
 }
 function copiar(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
